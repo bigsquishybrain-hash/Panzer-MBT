@@ -1,0 +1,16 @@
+{
+  "name": "Panzer & MBT Rules Assistant",
+  "short_name": "Panzer & MBT",
+  "description": "Searchable rules, sequence of play, chart snips and data card keys for GMT's Panzer and MBT. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#4d5d1f",
+  "theme_color": "#4d5d1f",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
