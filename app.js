@@ -3,7 +3,7 @@
    data/charts.js (PM_CHARTS: chart snips + card keys), data/books.js (page-scan books), data/sop.js (PM_SOP). app.js is assembled from tools/src/p*.js. */
 (function(){
 "use strict";
-var VERSION = "1.0.0";
+var VERSION = "1.1.0";
 var D = document, ALL = window.PM_RULES || {PZ: [], MBT: []}, CH = window.PM_CHARTS || [], SOP = window.PM_SOP || {}, BK = window.PM_BOOKS || {};
 function $(id){ return D.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
@@ -202,35 +202,51 @@ var SOPD = {
 };
 function lvOK(l){ return !!LV[l]; }
 function lvPill(l){ return l === "A" ? "<span class='pill who'>Advanced</span>" : l === "O" ? "<span class='pill opt who'>Optional</span>" : ""; }
+function casePill(k){ var on = inPlay(k.n); return "<a class='ref cpill" + (on ? "" : " off") + "' data-r='" + esc(k.n) + "' title='" + esc(k.n + " " + k.t + (on ? "" : " (not in play: " + whyNot(k.n) + ")")) + "'>" + esc(k.n) + " <span>" + esc(k.t) + "</span></a>"; }
+function caseTree(root){
+  var r = BYN[root]; if(!r) return "";
+  var d0 = root.split(".").length, ks = kids(root), h = "<div class='ctree'><div class='ctop'>" + casePill(r) + " " + tagHtml(root) + "</div>";
+  var groups = [], g = null;
+  ks.forEach(function(k){ if(k.n.split(".").length === d0 + 1){ g = {head: k, sub: []}; groups.push(g); } else if(g) g.sub.push(k); });
+  groups.forEach(function(G){ h += "<div class='crow'>" + casePill(G.head) + (G.sub.length ? "<div class='csub'>" + G.sub.map(casePill).join("") + "</div>" : "") + "</div>"; });
+  return h + "</div>";
+}
 TABS.turn = function(el){
-  var st = store.get("turn", {gt: 1, done: {}, init: null});
+  var st = store.get("turn", {gt: 1, done: {}, init: null}); if(st.ph == null) st.ph = 0;
   function save(){ store.set("turn", st); }
   function draw(){
-    var P = SOPD[GAME], dk = GAME + ":" + st.gt, done = st.done[dk] || [];
+    var P = SOPD[GAME], dk = GAME + ":" + st.gt, done = st.done[dk] || [], vis = [];
+    P.forEach(function(ph, i){ if(lvOK(ph[2])) vis.push(i); });
+    if(vis.indexOf(st.ph) < 0) st.ph = vis[0];
     var h = "<div class='card row'><b>Turn</b><button class='btn sm' id='tPrev'>&minus;</button><span class='big' style='min-width:2.2em;text-align:center'>" + st.gt + "</span><button class='btn sm' id='tNext'>+</button>" +
-      "<button class='btn sm' id='tClr'>Clear ticks</button><span class='small muted'>" + esc(gameText()) + " · " + esc(lvText()) + ". Steps for rule levels you switched off are hidden.</span>" +
+      "<button class='btn sm' id='tClr'>Clear ticks</button><span class='small muted'>" + esc(gameText()) + " · " + esc(lvText()) + ". Phases and steps for rule levels you switched off are hidden.</span>" +
       " " + CH.filter(function(c){ return c.s === GAME && /Sequence of Play/.test(c.t); }).map(function(c){ return chartA(c.id, "SoP card"); }).join("") + "</div>";
-    P.forEach(function(ph, pi){
-      if(!lvOK(ph[2])) return;
-      var key = pi + "", ck = done.indexOf(key) >= 0;
-      h += "<div class='card'><h2><label class='chk' style='font-size:1rem'><input type='checkbox' data-k='" + key + "'" + (ck ? " checked" : "") + "> " + (pi + 1) + ". " + esc(ph[0]) + "</label> " + lvPill(ph[2]) + " " + refs(ph[1].filter(function(n){ return inPlay(n) || !BYN[n]; })) + "</h2>";
-      var steps = ph[3].filter(function(x){ return lvOK(x[2]); });
-      if(steps.length){ h += "<ul class='steps'>";
-        ph[3].forEach(function(x, si){ if(!lvOK(x[2])) return; var k2 = pi + "." + si, c2 = done.indexOf(k2) >= 0;
-          h += "<li class='" + (c2 ? "chk" : "") + "'><input type='checkbox' data-k='" + k2 + "'" + (c2 ? " checked" : "") + " aria-label='done'><div><div class='st'>" + lvPill(x[2]) + esc(x[0]) + "</div><div class='tools'>" + refs(x[1]) +
-            (x[3] === "init" ? " <button class='btn sm' data-init='1'>Roll initiative</button> <span>" + (st.init ? esc(st.init) : "") + "</span>" : "") + "</div></div></li>"; });
-        h += "</ul>"; }
-      h += "</div>";
-    });
+    h += "<div class='rail pzrail'>" + vis.map(function(i){ var ph = P[i]; return "<button data-ph='" + i + "' class='" + (i === st.ph ? "on" : "") + (done.indexOf(i + "") >= 0 ? " done" : "") + "'><b>" + (i + 1) + "</b><span>" + esc(ph[0].replace(/ Phase$/, "")) + "</span></button>"; }).join("") + "</div>";
+    var pi = st.ph, ph = P[pi], ck = done.indexOf(pi + "") >= 0, pos = vis.indexOf(pi);
+    h += "<div class='card'><h2>" + (pi + 1) + ". " + esc(ph[0]) + " " + lvPill(ph[2]) + "</h2>";
+    var steps = ph[3].filter(function(x){ return lvOK(x[2]); });
+    if(steps.length){ h += "<ul class='steps'>";
+      ph[3].forEach(function(x, si){ if(!lvOK(x[2])) return; var k2 = pi + "." + si, c2 = done.indexOf(k2) >= 0;
+        h += "<li class='" + (c2 ? "chk" : "") + "'><input type='checkbox' data-k='" + k2 + "'" + (c2 ? " checked" : "") + " aria-label='done'><div><div class='st'>" + lvPill(x[2]) + esc(x[0]) + "</div><div class='tools'>" + refs(x[1]) +
+          (x[3] === "init" ? " <button class='btn sm' data-init='1'>Roll initiative</button> <span>" + (st.init ? esc(st.init) : "") + "</span>" : "") + "</div></div></li>"; });
+      h += "</ul>"; }
+    h += "<div class='row' style='margin-top:8px'><label class='chk'><input type='checkbox' data-k='" + pi + "'" + (ck ? " checked" : "") + "> Phase done</label><span class='spacer'></span>" +
+      (pos > 0 ? "<button class='btn sm' data-go='" + vis[pos - 1] + "'>&larr; " + esc(P[vis[pos - 1]][0]) + "</button>" : "") +
+      (pos < vis.length - 1 ? "<button class='btn sm primary' data-go='" + vis[pos + 1] + "'>" + esc(P[vis[pos + 1]][0]) + " &rarr;</button>" : "<button class='btn sm primary' id='tEnd'>End turn &rarr; Turn " + (st.gt + 1) + "</button>") + "</div></div>";
+    var roots = ph[1].filter(function(n){ return BYN[n] && (lvOK(catOf(n)) || inPlay(n)); });
+    h += "<div class='card'><h3 style='margin-top:0'>Rule cases for this phase</h3><p class='small muted'>Every case under the phase's rules, tap one to read it. Greyed pills are switched off at the top.</p>" +
+      (roots.length ? roots.map(caseTree).join("") : "<p class='muted'>No rules in play for this phase.</p>") + "</div>";
     el.innerHTML = h;
   }
   el.addEventListener("change", function(e){ var k = e.target.dataset.k; if(k == null) return; var dk = GAME + ":" + st.gt, d = st.done[dk] = st.done[dk] || [], i = d.indexOf(k); if(e.target.checked && i < 0) d.push(k); if(!e.target.checked && i >= 0) d.splice(i, 1); save(); draw(); });
   el.addEventListener("click", function(e){
-    var id = e.target.id;
+    var id = e.target.id, b = e.target.closest("[data-ph],[data-go]");
+    if(b){ st.ph = +(b.dataset.ph != null ? b.dataset.ph : b.dataset.go); save(); draw(); return; }
     if(id === "tPrev"){ st.gt = Math.max(1, st.gt - 1); save(); draw(); }
     if(id === "tNext"){ st.gt++; save(); draw(); }
+    if(id === "tEnd"){ st.gt++; st.ph = 0; save(); draw(); window.scrollTo(0, 0); }
     if(id === "tClr"){ st.done[GAME + ":" + st.gt] = []; save(); draw(); }
-    if(e.target.dataset.init){ var a = d100(), b = d100(); st.init = "Side A " + a + " vs Side B " + b + " (add Force Grade mods" + (LV.A ? "" : ", Advanced only") + "): " + (a === b ? "tie, roll again" : (a > b ? "A" : "B") + " higher"); logRoll("Initiative (100)", a + " / " + b); save(); draw(); }
+    if(e.target.dataset.init){ var a = d100(), c = d100(); st.init = "Side A " + a + " vs Side B " + c + " (add Force Grade mods" + (LV.A ? "" : ", Advanced only") + "): " + (a === c ? "tie, roll again" : (a > c ? "A" : "B") + " higher"); logRoll("Initiative (100)", a + " / " + c); save(); draw(); }
   });
   draw(); MODEW.push(draw);
 };

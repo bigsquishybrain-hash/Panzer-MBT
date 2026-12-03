@@ -122,7 +122,7 @@ details.ch li:hover{color:var(--accent)}
 .dice-big{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .dice-big .die{min-width:56px;height:56px;font-size:1.6rem;border-radius:10px}
 footer{color:var(--muted);font-size:.78rem;text-align:center;padding:10px}
-@media (max-width:560px){.rail button{font-size:.68rem}.rail button span{display:none}.top h1 span{display:none}}
+@media (max-width:560px){.rail button{font-size:.68rem}.rail:not(.pzrail) button span{display:none}.top h1 span{display:none}}
 
 .vb{background:#fff}
 .vgrip{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);opacity:.8;border-bottom-right-radius:10px}
@@ -155,3 +155,12 @@ table.calc input[type=number]{width:64px}
 .tag.sol{border-color:var(--warn);color:var(--warn)}.tag.bas{border-color:var(--good);color:var(--good)}
 .modebar .sys{font-weight:700}.modebar label.chk.dis{opacity:.4}
 .optgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 12px}
+.pzrail{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.pzrail button span{display:block}
+.ctree{margin:10px 0;padding-top:8px;border-top:1px solid var(--line)}
+.ctop{margin-bottom:6px}
+.crow{margin:6px 0 6px 6px}
+.csub{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 18px}
+a.cpill{white-space:normal;font-weight:700;margin:1px 2px}
+a.cpill span{font-weight:400;color:var(--ink)}
+a.cpill.off{opacity:.4}
