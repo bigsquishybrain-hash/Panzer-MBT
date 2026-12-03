@@ -164,3 +164,4 @@ table.calc input[type=number]{width:64px}
 a.cpill{white-space:normal;font-weight:700;margin:1px 2px}
 a.cpill span{font-weight:400;color:var(--ink)}
 a.cpill.off{opacity:.4}
+.chl{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0}
