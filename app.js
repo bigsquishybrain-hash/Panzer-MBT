@@ -3,7 +3,7 @@
    data/charts.js (PM_CHARTS: chart snips + card keys), data/books.js (page-scan books), data/sop.js (PM_SOP). app.js is assembled from tools/src/p*.js. */
 (function(){
 "use strict";
-var VERSION = "1.2.0";
+var VERSION = "1.3.0";
 var D = document, ALL = window.PM_RULES || {PZ: [], MBT: []}, CH = window.PM_CHARTS || [], SOP = window.PM_SOP || {}, BK = window.PM_BOOKS || {};
 function $(id){ return D.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
@@ -40,12 +40,27 @@ function lvText(){ return ["B", "A", "O", "S"].filter(function(k){ return LV[k] 
 function gameText(){ return GB[GAME][1]; }
 var MODEW = [];
 function drawModebar(){ ["B", "A", "O", "S"].forEach(function(k){ var c = $("lv" + k); c.checked = !!LV[k]; c.disabled = k === "S" && !solOK(); c.parentNode.classList.toggle("dis", c.disabled); c.parentNode.title = c.disabled ? "No MBT solitaire rules in the source folder; the Panzer solitaire rules cite Panzer case numbers." : ""; }); }
-function modeChanged(){ store.set("sys", GAME); store.set("lv", LV); store.set("offopt", OFFOPT); setRules(); drawModebar(); MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
+var SCENS = window.PM_SCEN || {};
+function drawOpt(){
+  var L = R.filter(function(s){ return /^7\.\d+$/.test(s.n); }), off = OFFOPT[GAME], on = L.filter(function(s){ return !off[s.n]; }).length;
+  $("mOpt").textContent = LV.O ? "Optional rules: " + on + " of " + L.length + " on" : "Optional rules: off";
+  $("optG").innerHTML = "<div class='oh'>" + (LV.O ? "With Optional ticked, every 7.x rule is in play unless you untick it here. Unticked ones are greyed out and Ask ignores them." : "Optional is switched off (tick Optional in the Rules row first).") + "</div><div class='orow'><button class='btn sm' id='optAll'>All on</button><button class='btn sm' id='optNone'>All off</button></div>" +
+    L.map(function(s){ return "<label" + (LV.O ? "" : " class='dis'") + "><input type='checkbox' data-opt='" + s.n + "'" + (off[s.n] ? "" : " checked") + (LV.O ? "" : " disabled") + "> <span>" + s.n + " " + esc(s.t) + "</span></label>"; }).join("");
+}
+$("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ if(e.target.checked) delete OFFOPT[GAME][k]; else OFFOPT[GAME][k] = 1; modeChanged(); } });
+$("optG").addEventListener("click", function(e){ if(e.target.id === "optAll"){ OFFOPT[GAME] = {}; modeChanged(); } else if(e.target.id === "optNone"){ R.forEach(function(s){ if(/^7\.\d+$/.test(s.n)) OFFOPT[GAME][s.n] = 1; }); modeChanged(); } });
+D.addEventListener("click", function(e){ if(!e.target.closest("#optDD")) $("optDD").open = false; });
+$("optDD").addEventListener("toggle", function(){ if(this.open){ var p = $("optG"); p.classList.remove("r"); if(this.getBoundingClientRect().left + Math.min(340, innerWidth * .86) > innerWidth - 8) p.classList.add("r"); } });
+function drawScSel(){ var l = SCENS[GAME] || [], cur = store.get("scen_" + GAME, "");
+  $("scSel").innerHTML = l.length ? "<option value=''>None picked</option>" + l.map(function(x){ return "<option value='" + esc(x.id) + "'>" + esc(x.t) + "</option>"; }).join("") : "<option value=''>No scenarios loaded</option>";
+  $("scSel").disabled = !l.length; $("scSel").value = l.some(function(x){ return x.id === cur; }) ? cur : ""; }
+$("scSel").onchange = function(){ store.set("scen_" + GAME, this.value); var x = (SCENS[GAME] || []).filter(function(y){ return y.id === this.value; }, this)[0]; if(x && x.lv){ LV = {B: !!x.lv.B, A: !!x.lv.A, O: !!x.lv.O, S: !!x.lv.S}; modeChanged(); } };
+function modeChanged(){ store.set("sys", GAME); store.set("lv", LV); store.set("offopt", OFFOPT); setRules(); drawModebar(); drawOpt(); drawScSel(); MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
 setRules();
 $("mGame").innerHTML = SYSS.map(function(g){ return "<option value='" + g[0] + "'" + (g[0] === GAME ? " selected" : "") + ">" + esc(g[1]) + "</option>"; }).join("");
 $("mGame").onchange = function(){ GAME = this.value; $("drawer").hidden = true; modeChanged(); };
 ["B", "A", "O", "S"].forEach(function(k){ $("lv" + k).onchange = function(){ LV[k] = this.checked; modeChanged(); }; });
-drawModebar();
+drawModebar(); drawOpt(); drawScSel();
 
 /* ---------- rule refs ---------- */
 function refA(n, label){ var ok = !!BYN[n]; return "<a class='ref" + (ok ? "" : " dead") + "' data-r='" + esc(n) + "'>" + esc(label || n) + "</a>"; }
@@ -331,23 +346,13 @@ function treeHtml(tops, cls){
 TABS.rules = function(el){
   el.innerHTML = "<div class='card'><input type='search' id='rq' placeholder='Search the rules, e.g. overwatch, bail out, 6.5.2.2' autocomplete='off'>" +
     "<div class='row small' style='margin-top:6px'><label class='chk'><input type='checkbox' id='rAll'> Include rules not in play</label><span class='muted' id='rWhich'></span></div><div id='rres' style='margin-top:8px'></div></div>" +
-    "<details class='card' id='optBox'><summary><b>Individual optional rules</b> <span class='small muted' id='optN'></span></summary><p class='small muted'>With Optional ticked at the top, every 7.x rule is in play unless you untick it here. Unticked ones are greyed out and Ask ignores them.</p><div class='row' style='margin-bottom:6px'><button class='btn sm' id='optAll'>All on</button><button class='btn sm' id='optNone'>All off</button></div><div class='optgrid' id='optG'></div></details>" +
     "<div class='card' id='rtree'></div>";
   function drawTree(){
     var bk = GAME === "PZ" ? "<a class='cref' data-page='pz-6'>Rulebook scans</a> <a class='cref' data-page='pzs-1'>Solitaire scans</a>" : "<a class='cref' data-page='mbb-1'>Basic book scans</a> <a class='cref' data-page='mba-1'>Advanced book scans</a>";
     $("rtree").innerHTML = "<h2>" + esc(GB[GAME][2]) + " " + bk + "</h2><p class='small muted'>" + (GAME === "PZ" ? "Basic Game = 1-4, Advanced Game = 5-6, Optional Rules = 7, Solitaire = 10. The May 2025 consolidated book covers Panzer, the Expansions and Panzer North Africa." : "Basic Game = 1-4 (Basic book), Advanced Game = 5-6 and Optional Rules = 7 (Advanced book, 2nd edition 2024). No MBT solitaire rules in the source folder.") + " Greyed-out rules are switched off at the top: search and Ask skip them.</p>" +
       treeHtml(R.filter(function(s){ return s.n.indexOf(".") < 0; }));
     $("rWhich").textContent = "Searching: " + gameText() + " · " + lvText();
-    drawOpt();
   }
-  function drawOpt(){
-    var L = R.filter(function(s){ return /^7\.\d+$/.test(s.n); }), off = OFFOPT[GAME];
-    $("optG").innerHTML = L.map(function(s){ return "<label class='chk small" + (LV.O ? "" : " dis") + "'><input type='checkbox' data-opt='" + s.n + "'" + (off[s.n] ? "" : " checked") + (LV.O ? "" : " disabled") + "> " + s.n + " " + esc(s.t) + "</label>"; }).join("");
-    $("optN").textContent = LV.O ? L.filter(function(s){ return !off[s.n]; }).length + " of " + L.length + " on" : "Optional is switched off at the top";
-  }
-  $("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ if(e.target.checked) delete OFFOPT[GAME][k]; else OFFOPT[GAME][k] = 1; modeChanged(); } });
-  $("optAll").onclick = function(){ OFFOPT[GAME] = {}; modeChanged(); };
-  $("optNone").onclick = function(){ R.forEach(function(s){ if(/^7\.\d+$/.test(s.n)) OFFOPT[GAME][s.n] = 1; }); modeChanged(); };
   $("rtree").addEventListener("click", function(e){ var li = e.target.closest("li[data-r]"); if(li) openRule(li.dataset.r); });
   var tm = null;
   $("rq").addEventListener("input", function(){ clearTimeout(tm); tm = setTimeout(search, 120); });
