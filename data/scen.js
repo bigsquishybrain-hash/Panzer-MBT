@@ -1,4 +1,4 @@
-/* Panzer scenarios from the Playbook (2015) and Expansions 1-4 (2016, 2024 living playbook). Scenario types are given only where the Playbook states them. */
+/* Panzer scenarios from the Playbook (2015) and Expansions 1-4; MBT, FRG, BAOR and 4CMBG playbooks (MBT Scenario types only for 1-10). Scenario types are given only where the Playbook states them. */
 window.PM_SCEN = {
 "PZ": [
 {
@@ -321,6 +321,253 @@ window.PM_SCEN = {
 "t": "46. Billotte's Charge",
 "w": "Stonne, France, 16 May 1940",
 "b": "Expansion 4",
+"k": ""
+}
+],
+"MBT": [
+{
+"id": "S1",
+"t": "1. First Clash Pt. 1",
+"w": "Czech Western Border",
+"b": "MBT Playbook",
+"k": "Meeting engagement"
+},
+{
+"id": "S2",
+"t": "2. First Clash Pt. 2",
+"w": "Czech Western Border",
+"b": "MBT Playbook",
+"k": "Meeting engagement"
+},
+{
+"id": "S3",
+"t": "3. The Gap",
+"w": "GDR Western Border",
+"b": "MBT Playbook",
+"k": "Delaying action"
+},
+{
+"id": "S4",
+"t": "4. Breakthrough",
+"w": "Eastern FRG",
+"b": "MBT Playbook",
+"k": "Defensive engagement"
+},
+{
+"id": "S5",
+"t": "5. Exploitation",
+"w": "Southeastern FRG",
+"b": "MBT Playbook",
+"k": "Delaying action"
+},
+{
+"id": "S6",
+"t": "6. Holding the Line",
+"w": "Southeastern FRG",
+"b": "MBT Playbook",
+"k": "Counterattack"
+},
+{
+"id": "S7",
+"t": "7. Head-to-Head",
+"w": "Eastern FRG",
+"b": "MBT Playbook",
+"k": "Meeting engagement"
+},
+{
+"id": "S8",
+"t": "8. Turnabout",
+"w": "Southeastern FRG",
+"b": "MBT Playbook",
+"k": "Counterattack"
+},
+{
+"id": "S9",
+"t": "9. Bypass",
+"w": "Eastern FRG",
+"b": "MBT Playbook",
+"k": "Delaying action"
+},
+{
+"id": "S10",
+"t": "10. Forced Crossing",
+"w": "Eastern FRG",
+"b": "MBT Playbook",
+"k": "Counterattack"
+},
+{
+"id": "S11",
+"t": "11. First Moves Pt. 1",
+"w": "Northeastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S12",
+"t": "12. First Moves Pt. 2",
+"w": "Northeastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S13",
+"t": "13. Over-Hill-and-Dale",
+"w": "Czech Southwestern Border",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S14",
+"t": "14. Lightning Strike",
+"w": "Northeastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S15",
+"t": "15. Advance",
+"w": "Northeastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S16",
+"t": "16. Brothers-in-Arms",
+"w": "Northeastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S17",
+"t": "17. Cityscape",
+"w": "Eastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S18",
+"t": "18. Storming the Breach",
+"w": "Eastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S19",
+"t": "19. Dark Passage",
+"w": "Southeastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S20",
+"t": "20. Counterstroke",
+"w": "Southeastern FRG",
+"b": "FRG Playbook",
+"k": ""
+},
+{
+"id": "S21",
+"t": "21. Initial Strike Pt. 1",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S22",
+"t": "22. Initial Strike Pt. 2",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S23",
+"t": "23. Broad Front",
+"w": "FRG Eastern Border",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S24",
+"t": "24. Resource Management",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S25",
+"t": "25. Operation Market",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S26",
+"t": "26. Power Strike",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S27",
+"t": "27. Operation Garden",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S28",
+"t": "28. Long Run",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S29",
+"t": "29. Brush-off",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S30",
+"t": "30. Many Bridges to Cross",
+"w": "Eastern FRG",
+"b": "BAOR Playbook",
+"k": ""
+},
+{
+"id": "S31",
+"t": "31. Beans and Bullets",
+"w": "Southeastern FRG",
+"b": "4CMBG Playbook",
+"k": ""
+},
+{
+"id": "S32",
+"t": "32. Race for the Prize",
+"w": "Southeastern FRG",
+"b": "4CMBG Playbook",
+"k": ""
+},
+{
+"id": "S33",
+"t": "33. Infiltrate",
+"w": "Southeastern FRG",
+"b": "4CMBG Playbook",
+"k": ""
+},
+{
+"id": "S34",
+"t": "34. Hold Fast",
+"w": "Southeastern FRG",
+"b": "4CMBG Playbook",
+"k": ""
+},
+{
+"id": "S35",
+"t": "35. Corps Level",
+"w": "Southeastern FRG",
+"b": "4CMBG Playbook",
 "k": ""
 }
 ]
