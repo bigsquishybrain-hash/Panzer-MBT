@@ -569,6 +569,13 @@ window.PM_SCEN = {
 "w": "Southeastern FRG",
 "b": "4CMBG Playbook",
 "k": ""
+},
+{
+"id": "S36",
+"t": "Plug the Gap",
+"w": "Inner German Border (Fulda), 1980",
+"b": "Plug the Gap",
+"k": "Meeting engagement"
 }
 ]
 };
