@@ -3,7 +3,7 @@
    data/charts.js (PM_CHARTS: chart snips + card keys), data/books.js (page-scan books), data/sop.js (PM_SOP). app.js is assembled from tools/src/p*.js. */
 (function(){
 "use strict";
-var VERSION = "1.3.0";
+var VERSION = "1.4.0";
 var D = document, ALL = window.PM_RULES || {PZ: [], MBT: []}, CH = window.PM_CHARTS || [], SOP = window.PM_SOP || {}, BK = window.PM_BOOKS || {};
 function $(id){ return D.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
@@ -53,8 +53,9 @@ D.addEventListener("click", function(e){ if(!e.target.closest("#optDD")) $("optD
 $("optDD").addEventListener("toggle", function(){ if(this.open){ var p = $("optG"); p.classList.remove("r"); if(this.getBoundingClientRect().left + Math.min(340, innerWidth * .86) > innerWidth - 8) p.classList.add("r"); } });
 function drawScSel(){ var l = SCENS[GAME] || [], cur = store.get("scen_" + GAME, "");
   $("scSel").innerHTML = l.length ? "<option value=''>None picked</option>" + l.map(function(x){ return "<option value='" + esc(x.id) + "'>" + esc(x.t) + "</option>"; }).join("") : "<option value=''>No scenarios loaded</option>";
-  $("scSel").disabled = !l.length; $("scSel").value = l.some(function(x){ return x.id === cur; }) ? cur : ""; }
-$("scSel").onchange = function(){ store.set("scen_" + GAME, this.value); var x = (SCENS[GAME] || []).filter(function(y){ return y.id === this.value; }, this)[0]; if(x && x.lv){ LV = {B: !!x.lv.B, A: !!x.lv.A, O: !!x.lv.O, S: !!x.lv.S}; modeChanged(); } };
+  $("scSel").disabled = !l.length; $("scSel").value = l.some(function(x){ return x.id === cur; }) ? cur : ""; scInfo(); }
+function scInfo(){ var x = (SCENS[GAME] || []).filter(function(y){ return y.id === $("scSel").value; })[0]; $("scInfo").textContent = x ? x.b + " · " + x.w + (x.k ? " · " + x.k : "") : ""; }
+$("scSel").onchange = function(){ store.set("scen_" + GAME, this.value); scInfo(); var x = (SCENS[GAME] || []).filter(function(y){ return y.id === this.value; }, this)[0]; if(x && x.lv){ LV = {B: !!x.lv.B, A: !!x.lv.A, O: !!x.lv.O, S: !!x.lv.S}; modeChanged(); } };
 function modeChanged(){ store.set("sys", GAME); store.set("lv", LV); store.set("offopt", OFFOPT); setRules(); drawModebar(); drawOpt(); drawScSel(); MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
 setRules();
 $("mGame").innerHTML = SYSS.map(function(g){ return "<option value='" + g[0] + "'" + (g[0] === GAME ? " selected" : "") + ">" + esc(g[1]) + "</option>"; }).join("");
