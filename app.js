@@ -3,7 +3,7 @@
    data/charts.js (PM_CHARTS: chart snips + card keys), data/books.js (page-scan books), data/sop.js (PM_SOP). app.js is assembled from tools/src/p*.js. */
 (function(){
 "use strict";
-var VERSION = "1.6.1";
+var VERSION = "1.6.2";
 var D = document, ALL = window.PM_RULES || {PZ: [], MBT: []}, CH = window.PM_CHARTS || [], SOP = window.PM_SOP || {}, BK = window.PM_BOOKS || {};
 function $(id){ return D.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
